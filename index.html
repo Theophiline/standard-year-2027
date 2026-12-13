@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#15131c"><meta name="apple-mobile-web-app-title" content="Standard Year">
+<title>The Standard Year 2027 planner</title>
+<meta name="claude:search" content="An interactive 2027 year planner with a guided 24-question planning interview, a SMART goal builder that breaks each goal into quarter milestones, monthly targets, weekly actions and a daily top three, plus daily check-ins, streaks, a Sunday review and a calendar reminders file. Progress lights the floors of a 3D high-rise tower, one floor per month, and an elevator button panel moves between rooms. It looks like a dark city tower at dusk with coral windows and a verse of the day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#15131c;--bg2:#1f1b29;--card:#ffffff0d;--line:#ffffff22;--ink:#f7f1ea;--mute:#c9bfb6;--acc:#ff6a45;--acc2:#ffb36b;--glow:#ffd9a8;--ok:#7fd6a4}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.08;margin:0 0 .4em;font-weight:800}
+h1{font-size:clamp(30px,5.4vw,50px)}h2{font-size:clamp(24px,3.6vw,36px)}h3{font-size:19px;font-weight:600}
+p{margin:0 0 .8em;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{background:linear-gradient(#2a1d2e,var(--bg) 85%);padding-block:28px 8px}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center}
+.brand{color:var(--acc2);font-weight:800;font-size:14px;margin-bottom:6px}
+.verse{border-left:3px solid var(--acc);padding:6px 0 6px 14px;margin:14px 0}
+.verse b{display:block;color:var(--acc2);font-size:14px}
+.verse q{font-size:18px;quotes:none}
+.stats{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0}
+.stats div{min-width:110px}.stats strong{display:block;font:800 30px/1 Unbounded,sans-serif;color:var(--glow)}.stats span{color:var(--mute);font-size:14px}
+/* tower */
+.scene{height:min(470px,62vh);perspective:900px;display:flex;justify-content:center;align-items:flex-end;position:relative}
+.sky{position:absolute;inset:0;background:radial-gradient(circle at 70% 95%,#ff6a4555,transparent 55%),radial-gradient(circle at 20% 20%,#ffffff10,transparent 40%);border-radius:24px}
+.tower{position:relative;width:170px;transform-style:preserve-3d;transform:rotateX(-8deg) rotateY(-28deg);animation:sway 9s ease-in-out infinite alternate;margin-bottom:26px}
+@keyframes sway{to{transform:rotateX(-8deg) rotateY(-14deg)}}
+.floor{position:relative;height:30px;transform-style:preserve-3d;cursor:pointer}
+.floor .f,.floor .s{position:absolute;top:0;height:30px;display:grid;gap:4px;padding:5px 7px;background:#2b2737;border-bottom:2px solid #15131c}
+.floor .f{left:0;width:170px;grid-template-columns:repeat(6,1fr);transform:translateZ(45px)}
+.floor .s{left:0;width:90px;grid-template-columns:repeat(3,1fr);background:#211d2b;transform:rotateY(90deg) translateZ(125px)}
+.win{border-radius:2px;background:#3d3650;transition:background .6s,box-shadow .6s}
+.win.on{background:var(--glow);box-shadow:0 0 10px var(--acc2)}
+.lobby .f,.lobby .s{background:#3a2430!important}.floor.cur .f{outline:2px solid var(--acc);outline-offset:-2px}
+.floor:hover .f,.floor:focus-visible .f{background:#3a3248}
+.flabel{position:absolute;left:-46px;top:6px;font-size:12px;color:var(--mute);transform:translateZ(45px)}
+.roof{height:22px;width:120px;margin:0 auto;background:var(--acc);transform:translateZ(45px);clip-path:polygon(12% 100%,88% 100%,70% 0,30% 0)}
+.ground{position:absolute;bottom:14px;width:78%;height:16px;border-radius:50%;background:#00000070;filter:blur(6px)}
+/* elevator nav */
+nav.lift{position:sticky;top:0;z-index:5;background:#15131cee;backdrop-filter:blur(8px);border-block:1px solid var(--line)}
+nav.lift .wrap{display:flex;gap:10px;overflow-x:auto;padding-block:10px}
+nav.lift a{flex:none;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;border-radius:40px;color:var(--ink);text-decoration:none;font-weight:600;border:1px solid var(--line);background:var(--card)}
+nav.lift a i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:800 14px Unbounded,sans-serif;font-style:normal;background:radial-gradient(circle at 35% 30%,#4a4458,#1e1a27);border:2px solid #6b6479;box-shadow:inset 0 -3px 6px #0008}
+nav.lift a[aria-current=page] i{background:radial-gradient(circle at 35% 30%,#ffd0a0,var(--acc));border-color:var(--glow);color:#2a1010;box-shadow:0 0 14px var(--acc)}
+main{padding-block:28px 60px}
+section.room{display:none}section.room.on{display:block;animation:up .45s ease}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,textarea,select{width:100%;font:16px Manrope,sans-serif;color:var(--ink);background:#0000004d;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:84px;resize:vertical}
+button{font:700 15px Manrope,sans-serif;min-height:44px;padding:0 18px;border-radius:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:#1d0c08}
+button:hover{filter:brightness(1.12)}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.muted{color:var(--mute);font-size:14px}
+.bar{height:10px;border-radius:9px;background:#ffffff18;overflow:hidden}.bar b{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.steps{display:flex;gap:6px;margin:10px 0 16px}.steps span{flex:1;height:6px;border-radius:6px;background:#ffffff1c}.steps span.on{background:var(--acc)}
+.task{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:14px;background:#0000002e;margin-bottom:8px}
+.task input{width:24px;height:24px;flex:none;accent-color:var(--acc);margin-top:2px}
+.task.done span{text-decoration:line-through;color:var(--mute)}
+.task small{display:block;color:var(--acc2)}
+.alert{border-radius:16px;padding:14px 16px;margin-bottom:14px;background:#ff6a4522;border:1px solid #ff6a4566}
+.moods{display:flex;gap:8px}.moods button{flex:1;padding:0}.moods button.on{background:var(--acc);color:#1d0c08}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(12px,1fr));gap:3px}.heat i{aspect-ratio:1;border-radius:3px;background:#ffffff14}.heat i.l1{background:#ff6a4566}.heat i.l2{background:#ff6a45aa}.heat i.l3{background:var(--glow)}.heat i.t{outline:2px solid var(--ink)}
+.goal{border-left:4px solid var(--acc)}
+.smart{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}.smart span{text-align:center;padding:6px 0;border-radius:10px;background:#ffffff12;font:800 14px Unbounded,sans-serif}.smart span.ok{background:var(--ok);color:#0d2a1a}
+.q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.m12{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+pre{background:#0000005a;border-radius:12px;padding:12px;max-height:220px;overflow:auto;font-size:13px}
+.chip{display:inline-block;padding:2px 10px;border-radius:20px;background:#ffffff14;font-size:13px;margin:2px}
+footer{border-top:1px solid var(--line);padding-block:20px;color:var(--mute);font-size:14px}
+@media(max-width:820px){.hero,.grid2{grid-template-columns:1fr}.scene{height:440px}.q4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.tower,section.room.on{animation:none}}
+@media print{nav,.scene,button{display:none!important}section.room{display:block!important}body{background:#fff;color:#000}}
+</style></head><body>
+<header><div class="wrap hero">
+ <div>
+  <div class="brand">The Lynn Standard</div>
+  <h1>The Standard Year: your 2027, built floor by floor</h1>
+  <p class="muted">Answer the interview, set up to five SMART goals, and the planner hands you three tasks a day. Every month you show up, a floor of your tower lights. December is the lobby: warm up now.</p>
+  <div class="verse" id="verse"></div>
+  <div class="stats" id="stats"></div>
+ </div>
+ <div class="scene" aria-label="Your 2027 tower, one floor per month"><div class="sky"></div><div class="ground"></div><div class="tower" id="tower"></div></div>
+</div></header>
+<nav class="lift" aria-label="Planner rooms"><div class="wrap" id="lift"></div></nav>
+<main class="wrap">
+ <section class="room" id="r-welcome"></section>
+ <section class="room" id="r-today"></section>
+ <section class="room" id="r-interview"></section>
+ <section class="room" id="r-goals"></section>
+ <section class="room" id="r-plan"></section>
+ <section class="room" id="r-review"></section>
+ <section class="room" id="r-reminders"></section>
+</main>
+<footer><div class="wrap row" style="justify-content:space-between"><span>© 2026 The Lynn Standard. For the buyer's personal use. Your answers stay in this browser on this device.</span><span class="row"><button id="exportBtn">Copy backup</button><button id="importBtn">Restore backup</button><button id="resetBtn">Start fresh</button></span></div></footer>
+<div id="dlg" class="card" style="display:none;position:fixed;inset:auto 16px 16px 16px;max-width:560px;margin:auto;z-index:9;background:var(--bg2)"></div>
+<script>
+{
+const KEY='tls-standard-year-2027';
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const VERSES=[
+['Proverbs 16:3','Commit to the Lord whatever you do, and he will establish your plans.'],
+['Habakkuk 2:2','Write down the revelation and make it plain on tablets so that a herald may run with it.'],
+['Galatians 6:9','Let us not become weary in doing good, for at the proper time we will reap a harvest if we do not give up.'],
+['Philippians 4:13','I can do all this through him who gives me strength.'],
+['Isaiah 40:31','Those who hope in the Lord will renew their strength. They will soar on wings like eagles.'],
+['Proverbs 21:5','The plans of the diligent lead to profit as surely as haste leads to poverty.'],
+['Luke 14:28','Suppose one of you wants to build a tower. Won\'t you first sit down and estimate the cost?'],
+['Zechariah 4:10','Who dares despise the day of small things?'],
+['Lamentations 3:22-23','His compassions never fail. They are new every morning; great is your faithfulness.'],
+['Joshua 1:9','Be strong and courageous. Do not be afraid; do not be discouraged.'],
+['Ecclesiastes 9:10','Whatever your hand finds to do, do it with all your might.'],
+['Proverbs 6:6','Go to the ant, you sluggard; consider its ways and be wise!'],
+['Colossians 3:23','Whatever you do, work at it with all your heart, as working for the Lord.'],
+['Psalm 90:12','Teach us to number our days, that we may gain a heart of wisdom.'],
+['Philippians 3:13-14','Forgetting what is behind and straining toward what is ahead, I press on toward the goal.'],
+['Isaiah 43:19','See, I am doing a new thing! Now it springs up; do you not perceive it?'],
+['Proverbs 24:16','Though the righteous fall seven times, they rise again.'],
+['James 1:22','Do not merely listen to the word, and so deceive yourselves. Do what it says.'],
+['Psalm 37:5','Commit your way to the Lord; trust in him and he will do this.'],
+['Hebrews 12:1','Let us run with perseverance the race marked out for us.'],
+['Proverbs 13:4','The desires of the diligent are fully satisfied.'],
+['2 Timothy 1:7','God has not given us a spirit of fear, but of power and of love and of a sound mind.'],
+['Nehemiah 6:3','I am carrying on a great project and cannot go down.'],
+['Matthew 6:34','Do not worry about tomorrow, for tomorrow will worry about itself.'],
+['Psalm 127:1','Unless the Lord builds the house, the builders labor in vain.'],
+['Jeremiah 29:11','For I know the plans I have for you, plans to give you hope and a future.'],
+['1 Corinthians 9:24','Run in such a way as to get the prize.'],
+['Romans 12:11','Never be lacking in zeal, but keep your spiritual fervor, serving the Lord.']];
+const ROUNDS=[
+{t:'The honest 2026 review',q:['What did you finish in 2026 that you are proud of?','What did you start and abandon? Why, in one sentence each?','Where did your money actually go? Name the top three leaks.','Which habit cost you the most this year?','Who drained you, and who carried you?','Rate 1 to 10: faith, health, money, career, relationships, rest.']},
+{t:'Your 2027 vision',q:['It is 31 December 2027. What three things are true that are not true today?','What would make 2027 a failure even if you hit every number?','What one word should 2027 stand for?','Which one area, if fixed, makes the others easier?','What are you willing to be bad at for a while to get there?','Who needs to see you win?']},
+{t:'Your real capacity',q:['How many hours a week do you truly control after work, school, church and family?','How much money a month can you put toward your goals?','Which fixed commitments cannot move?','What time of day are you sharpest?','What will you stop doing in 2027 to make room?','What has made you quit before?']},
+{t:'Choosing your goals',q:['List every goal you want. Then keep a maximum of five.','For each goal, why does it matter to you, not to others?','What is the first proof, in 30 days, that it is working?','What will you do on the day you do not feel like it?','Who is your accountability partner, and when do you check in?','What reward will you give yourself each quarter?']}];
+const BLOCKERS={money:'Money',stress:'Stress',follow:'Follow-through',motivation:'Motivation',discipline:'Discipline'};
+const RESCUE={
+money:['Pick the goal that costs nothing this week and do only that.','Write a GHS 0 version of each goal (free library, walking, YouTube course).','Move one small amount today, even GHS 10, so the habit survives.'],
+stress:['Sleep before strategy: in bed by 22:00 for three nights.','Do one 10-minute task per goal, nothing more, for 7 days.','Tell your accountability partner one honest sentence today.'],
+follow:['Choose one goal only for the next 7 days. The others wait.','Put tomorrow\'s first task on your calendar with a time.','Finish one half-done thing today before starting anything new.'],
+motivation:['Reread your why for each goal out loud.','Do the task for 5 minutes. You may stop after 5.','Look at how many floors are already lit. Do not lose the building.'],
+discipline:['Same time, same place: pick one anchor time for the daily top 3.','Remove one temptation from your phone home screen today.','Tick the smallest task first to start the chain.']};
+const MVD='10-minute version: ';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseD=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const today=new Date();const TK=dkey(today);
+const doy=d=>Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+const weekKey=d=>{const t=new Date(d);t.setDate(t.getDate()-t.getDay());return dkey(t)};
+
+function sample(){return{sample:true,answers:{},blocker:'follow',goals:[
+{id:'g1',title:'Save GHS 12,000',s:'Move GHS 1,000 on payday into a locked savings account',m:'GHS 12,000 saved',a:'GHS 1,000 is 20% of take-home; cut ride-hailing and takeaway',r:'An emergency fund so one bad month does not undo the year',t:'2027-12-31',q:['GHS 3,000','GHS 6,000','GHS 9,000','GHS 12,000'],mo:Array(12).fill('GHS 1,000 moved'),wk:['Log every cedi spent on Sunday','Cook lunch three days this week','Move savings on payday'],done:{}},
+{id:'g2',title:'Lose 8 kg',s:'Walk 45 minutes five mornings a week and cook my own meals',m:'From 82 kg to 74 kg',a:'0.7 kg a month with walks and portions',r:'Energy for work and confidence',t:'2027-12-15',q:['80 kg','78 kg','76 kg','74 kg'],mo:['81.5','81','80','79.5','79','78','77.5','77','76','75.5','75','74'].map(x=>x+' kg'),wk:['Walk 45 minutes before work','Prep Sunday meals','Weigh in on Saturday'],done:{}},
+{id:'g3',title:'Read 12 books',s:'Read 20 pages every night before bed',m:'12 books finished and noted',a:'20 pages a night is about one book a month',r:'Grow my thinking for my career',t:'2027-12-31',q:['3 books','6 books','9 books','12 books'],mo:Array(12).fill('1 book'),wk:['Read 20 pages tonight','Write one takeaway from this week\'s pages'],done:{}}],
+days:{},reviews:{}}}
+function blank(){return{sample:false,answers:{},blocker:'',goals:[],days:{},reviews:{},rem:{check:'07:00',review:'19:00'}}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+function loadSample(){S=sample();const y=new Date(today);for(let i=1;i<=9;i++){y.setDate(today.getDate()-i);if(i===4)continue;S.days[dkey(y)]={tasks:[{t:'Sample task',done:true}],mood:3+(i%3===0?1:0),checked:true}}}
+let FIRST=false;if(!S){S=blank();FIRST=true}
+S.rem=S.rem||{check:'07:00',review:'19:00'};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- derived ---------- */
+function streak(){let n=0;const d=new Date(today);if(!S.days[TK]?.checked)d.setDate(d.getDate()-1);while(S.days[dkey(d)]?.checked){n++;d.setDate(d.getDate()-1)}return n}
+function missed(){const keys=Object.keys(S.days).filter(k=>S.days[k].checked&&k<TK).sort();if(!keys.length)return 0;return Math.round((parseD(TK)-parseD(keys.at(-1)))/864e5)-1}
+function monthFill(m){if(m<0){let c=0;for(let d=1;d<=31;d++)if(S.days['2026-12-'+pad(d)]?.checked)c++;return Math.min(1,c/14)}let c=0,dim=new Date(2027,m+1,0).getDate();for(let d=1;d<=dim;d++){if(S.days['2027-'+pad(m+1)+'-'+pad(d)]?.checked)c++}
+ const g=S.goals.length?S.goals.filter(x=>x.done['m'+m]).length/S.goals.length:0;return Math.min(1,c/dim*.7+g*.3)}
+function goalPct(g){let n=0;for(let i=0;i<12;i++)if(g.done['m'+i])n++;for(let i=0;i<4;i++)if(g.done['q'+i])n+=3;return Math.round(n/24*100)}
+function smartOk(g){return{S:!!g.s,M:!!g.m,A:!!g.a,R:!!g.r,T:!!g.t}}
+
+/* ---------- daily tasks ---------- */
+function ensureDay(){
+ let D=S.days[TK];if(D&&D.tasks?.length&&!D.sampleSeed)return D;
+ const acts=[];S.goals.forEach(g=>g.wk.filter(Boolean).forEach(a=>acts.push({t:a,g:g.title})));
+ const miss=missed();const n=miss===1?1:3;const tasks=[];
+ for(let i=0;i<Math.min(n,acts.length);i++){const a=acts[(doy(today)+i*Math.max(1,Math.floor(acts.length/3)))%acts.length];if(!tasks.find(x=>x.t===a.t))tasks.push({...a,done:false})}
+ S.days[TK]=Object.assign(D||{},{tasks,mood:D?.mood||0,low:false,note:D?.note||''});save();return S.days[TK]}
+
+/* ---------- header ---------- */
+function drawVerse(){const v=VERSES[doy(today)%VERSES.length];$('#verse').innerHTML='<b>Verse of the day · '+esc(v[0])+'</b><q>'+esc(v[1])+'</q>'}
+function drawStats(){const days27=Object.keys(S.days).filter(k=>k.startsWith('2027')&&S.days[k].checked).length;
+ const to27=Math.ceil((new Date(2027,0,1)-parseD(TK))/864e5);
+ const lit=MONTHS.filter((m,i)=>monthFill(i)>=.5).length;
+ $('#stats').innerHTML=[[streak(),'day streak'],[to27>0?to27:days27,to27>0?'days to 2027':'days shown up in 2027'],[lit+' / 12','floors lit'],[S.goals.length+' / 5','SMART goals']].map(x=>'<div><strong>'+x[0]+'</strong><span>'+x[1]+'</span></div>').join('')}
+function drawTower(){const cm=today.getFullYear()===2027?today.getMonth():-1;let h='<div class="roof"></div>';
+ for(let m=11;m>=0;m--){const f=monthFill(m),on=Math.round(f*9);let w='';for(let i=0;i<9;i++)w+='<i class="win'+(i<on?' on':'')+'"></i>';
+  const fw=w.split('</i>').slice(0,6).join('</i>')+'</i>',sw=w.split('</i>').slice(6,9).join('</i>')+'</i>';
+  h+='<div class="floor'+(m===cm?' cur':'')+'" tabindex="0" role="button" data-m="'+m+'" aria-label="'+MONTHS[m]+' 2027, '+Math.round(f*100)+'% lit"><span class="flabel">'+MONTHS[m]+'</span><div class="s">'+sw+'</div><div class="f">'+fw+'</div></div>'}
+ {const f=monthFill(-1),on=Math.round(f*9);let w='';for(let i=0;i<9;i++)w+='<i class="win'+(i<on?' on':'')+'"></i>';const a=w.split('</i>');
+ h+='<div class="floor lobby" tabindex="0" role="button" data-m="-1" aria-label="Lobby, December 2026 warm-up"><span class="flabel">Lobby</span><div class="s">'+a.slice(6,9).join('</i>')+'</i></div><div class="f">'+a.slice(0,6).join('</i>')+'</i></div></div>'}
+ $('#tower').innerHTML=h}
+
+/* ---------- rooms ---------- */
+const ROOMS=[['today','T','Today'],['interview','L','Interview'],['goals','G','SMART goals'],['plan','P','Breakdown'],['review','R','Sunday review'],['reminders','A','Reminders']];
+function nav(){const cur=(location.hash||(FIRST?'#welcome':'#today')).slice(1);$('#lift').innerHTML=ROOMS.map(r=>'<a href="#'+r[0]+'"'+(r[0]===cur?' aria-current="page"':'')+'><i>'+r[1]+'</i>'+r[2]+'</a>').join('');
+ document.querySelectorAll('.room').forEach(s=>s.classList.toggle('on',s.id==='r-'+cur));(R[cur]||R.today)()}
+
+const R={};
+R.welcome=()=>{$('#r-welcome').innerHTML='<div class="grid2"><div><h2>Welcome to your Standard Year</h2><p>This planner turns what you want from 2027 into three small tasks a day, and catches you when you fall off. Set it up once in about 30 minutes.</p>'+
+ '<ol style="padding-left:20px;line-height:1.9"><li><b>Interview</b>: 24 honest questions about 2026 and 2027</li><li><b>SMART goals</b>: up to five, each made specific and dated</li><li><b>Breakdown</b>: quarter milestones, monthly targets, weekly actions</li><li><b>Reminders</b>: add them to your phone calendar in one step</li><li><b>Today</b>: open it every morning, tick your top 3, check in</li></ol>'+
+ '<div class="row" style="margin-top:14px"><button class="p" id="wGo">Start my interview</button><button id="wEx">See an example year first</button></div></div>'+
+ '<div class="card"><h3>Keep it on your phone</h3><p><b>iPhone:</b> open this link in Safari, tap Share, then Add to Home Screen.</p><p><b>Android:</b> open it in Chrome, tap the three dots, then Add to Home screen.</p><p class="muted">Your answers are saved privately on this phone and browser only. Nobody else sees them, including us. Use Copy backup at the bottom now and then, and keep it in your notes or email.</p></div></div>';
+ $('#wGo').onclick=()=>{FIRST=false;location.hash='#interview'};
+ $('#wEx').onclick=()=>{loadSample();save();FIRST=false;location.hash='#today';refresh()}};
+R.today=()=>{const D=ensureDay();const miss=missed();const done=D.tasks.filter(t=>t.done).length;let alert='';
+ if(S.sample)alert+='<div class="alert">You are looking at a sample year. These are example goals. Press Start fresh at the bottom of the page to begin your own.</div>';
+ if(parseD(TK)<new Date(2027,0,1))alert+='<div class="alert"><b>Warm-up month.</b> Use December to finish the interview and your goals, and practise the daily check-in so the habit is already running on 1 January.</div>';
+ if(TK==='2027-01-08')alert+='<div class="alert"><b>Quitter\'s Day.</b> Today is when most people drop their resolutions. Read your why below and tick one task.</div>';
+ if(miss===1)alert+='<div class="alert"><b>Never miss twice.</b> You missed yesterday. Today is just one task. Do it and the chain holds.</div>';
+ if(miss>=3){const b=S.blocker||'follow';alert+='<div class="alert"><b>Rescue plan: '+esc(BLOCKERS[b])+'.</b> You have been away '+miss+' days. No guilt, just these three for a 7-day restart:<ul>'+RESCUE[b].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>'}
+ const tasks=D.tasks.map((t,i)=>'<label class="task'+(t.done?' done':'')+'"><input type="checkbox" data-t="'+i+'"'+(t.done?' checked':'')+'><span>'+esc(D.low?MVD+t.t:t.t)+(t.g?'<small>'+esc(t.g)+'</small>':'')+'</span></label>').join('')||'<p class="muted">No weekly actions yet. Add them in <a href="#plan" style="color:var(--glow)">Breakdown</a>.</p>';
+ const heat=[];const st=new Date(2027,0,1);for(let i=0;i<365;i++){const d=new Date(st);d.setDate(i+1);const k=dkey(d),x=S.days[k];const l=x?.checked?(x.tasks?.every(t=>t.done)?3:x.tasks?.some(t=>t.done)?2:1):0;heat.push('<i class="'+(l?'l'+l:'')+(k===TK?' t':'')+'" title="'+k+'"></i>')}
+ $('#r-today').innerHTML='<h2>'+today.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+'</h2>'+alert+
+ '<div class="grid2"><div class="card"><h3>Today\'s top 3</h3><div class="bar" style="margin:8px 0 14px"><b style="width:'+(D.tasks.length?done/D.tasks.length*100:0)+'%"></b></div>'+tasks+
+ '<div class="row" style="margin-top:10px"><input id="newTask" placeholder="Add your own task" style="flex:1 1 200px"><button id="addTask">Add</button></div>'+
+ '<div class="row" style="margin-top:12px"><button id="lowBtn">'+(D.low?'Back to full day':'Low energy today')+'</button><span class="muted">Low energy turns every task into its 10-minute version. It still counts.</span></div></div>'+
+ '<div class="card"><h3>Daily check-in</h3><p class="muted">Thirty seconds. How are you, honestly?</p><div class="moods">'+[1,2,3,4,5].map(n=>'<button data-mood="'+n+'" class="'+(D.mood===n?'on':'')+'" aria-label="Mood '+n+' of 5">'+n+'</button>').join('')+'</div>'+
+ '<label for="note">One line about today</label><textarea id="note">'+esc(D.note)+'</textarea><div class="row" style="margin-top:10px"><button class="p" id="checkIn">'+(D.checked?'Checked in ✓ Update':'Check in')+'</button></div>'+
+ (S.goals[0]?'<p class="muted" style="margin-top:12px"><b>Your why:</b> '+esc(S.goals.map(g=>g.r).filter(Boolean).slice(0,2).join(' · '))+'</p>':'')+'</div></div>'+
+ '<div class="card" style="margin-top:20px"><h3>2027 at a glance</h3><p class="muted">Each square is a day. Brighter means more of your top 3 got done.</p><div class="heat">'+heat.join('')+'</div></div>';
+ $('#r-today').querySelectorAll('[data-t]').forEach(c=>c.onchange=()=>{D.tasks[c.dataset.t].done=c.checked;D.checked=true;save();refresh()});
+ $('#addTask').onclick=()=>{const v=$('#newTask').value.trim();if(v){D.tasks.push({t:v,done:false});save();R.today()}};
+ $('#lowBtn').onclick=()=>{D.low=!D.low;save();R.today()};
+ $('#r-today').querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{D.mood=+b.dataset.mood;save();R.today()});
+ $('#checkIn').onclick=()=>{D.note=$('#note').value;D.checked=true;save();refresh();toast('Checked in. '+streak()+' day streak. See you tomorrow.')};
+};
+
+let qi=0;
+R.interview=()=>{const all=ROUNDS.flatMap((r,ri)=>r.q.map((q,i)=>({r:ri,q,k:'q'+(ri*6+i+1)})));qi=Math.min(qi,all.length-1);const it=all[qi];
+ const answered=all.filter(x=>S.answers[x.k]).length;
+ const extra=it.k==='q18'?'<label for="blk">Pick the one that fits best</label><select id="blk"><option value="">Choose</option>'+Object.entries(BLOCKERS).map(([k,v])=>'<option value="'+k+'"'+(S.blocker===k?' selected':'')+'>'+v+'</option>').join('')+'</select>':'';
+ $('#r-interview').innerHTML='<h2>The planning interview</h2><p class="muted">24 questions in 4 rounds. Honest answers now save you in February. '+answered+' of 24 answered.</p>'+
+ '<div class="steps">'+all.map((x,i)=>'<span class="'+(S.answers[x.k]||i===qi?'on':'')+'"></span>').join('')+'</div>'+
+ '<div class="card"><div class="muted">Round '+(it.r+1)+' of 4 · '+esc(ROUNDS[it.r].t)+' · Question '+(qi+1)+'</div><h3 style="margin-top:8px;font-size:22px">'+esc(it.q)+'</h3>'+
+ '<textarea id="ans" aria-label="Your answer">'+esc(S.answers[it.k]||'')+'</textarea>'+extra+
+ '<div class="row" style="margin-top:12px"><button id="prev"'+(qi?'':' disabled')+'>Back</button><button class="p" id="next">'+(qi<23?'Save and next':'Save and set my goals')+'</button></div></div>';
+ const store=()=>{S.answers[it.k]=$('#ans').value.trim();const b=$('#blk');if(b)S.blocker=b.value;save()};
+ $('#prev').onclick=()=>{store();qi--;R.interview()};
+ $('#next').onclick=()=>{store();if(qi<23){qi++;R.interview()}else location.hash='#goals'};
+};
+
+R.goals=()=>{const cards=S.goals.map((g,gi)=>{const ok=smartOk(g);return '<div class="card goal" style="margin-bottom:16px"><div class="row" style="justify-content:space-between"><h3>'+esc(g.title||'Untitled goal')+'</h3><span class="chip">'+goalPct(g)+'% done</span></div>'+
+ '<div class="smart">'+Object.entries(ok).map(([k,v])=>'<span class="'+(v?'ok':'')+'">'+k+'</span>').join('')+'</div>'+
+ '<div class="grid2">'+[['title','Goal in a few words'],['s','Specific: what exactly will you do?'],['m','Measurable: the number that proves it'],['a','Achievable: why it fits your hours and money'],['r','Relevant: why it matters to you'],['t','Time-bound: finish date']].map(([k,l])=>'<div><label for="'+k+gi+'">'+l+'</label><input id="'+k+gi+'" data-g="'+gi+'" data-k="'+k+'" '+(k==='t'?'type="date" min="2027-01-01" max="2027-12-31"':'')+' value="'+esc(g[k])+'"></div>').join('')+'</div>'+
+ '<div class="row" style="margin-top:12px"><a href="#plan" data-open="'+gi+'" style="color:var(--glow)">Break it down</a><button data-del="'+gi+'">Remove</button></div></div>'}).join('');
+ $('#r-goals').innerHTML='<h2>SMART goals</h2><p class="muted">Maximum five. A goal turns green letter by letter as you make it Specific, Measurable, Achievable, Relevant and Time-bound.</p>'+cards+
+ (S.goals.length<5?'<button class="p" id="addGoal">Add a goal</button>':'<p class="muted">Five goals is the limit. More than five is how years get lost.</p>');
+ $('#r-goals').querySelectorAll('input[data-g]').forEach(i=>i.oninput=()=>{S.goals[i.dataset.g][i.dataset.k]=i.value;S.sample=false;save();const c=i.closest('.card');const ok=smartOk(S.goals[i.dataset.g]);c.querySelectorAll('.smart span').forEach(s=>s.classList.toggle('ok',ok[s.textContent]))});
+ $('#r-goals').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const g=S.goals.splice(+b.dataset.del,1)[0];save();R.goals();toast('Removed '+(g.title||'goal')+'.',()=>{S.goals.splice(+b.dataset.del,0,g);save();R.goals()})});
+ $('#r-goals').querySelectorAll('[data-open]').forEach(a=>a.onclick=()=>{openG=+a.dataset.open});
+ const ag=$('#addGoal');if(ag)ag.onclick=()=>{S.goals.push({id:'g'+Date.now(),title:'',s:'',m:'',a:'',r:'',t:'',q:['','','',''],mo:Array(12).fill(''),wk:['','',''],done:{}});save();R.goals()};
+};
+
+let openG=0;
+R.plan=()=>{if(!S.goals.length){$('#r-plan').innerHTML='<h2>Breakdown</h2><p>Set a SMART goal first.</p><a href="#goals" style="color:var(--glow)">Go to SMART goals</a>';return}
+ openG=Math.min(openG,S.goals.length-1);const g=S.goals[openG];
+ const tick=(k,v,ph)=>'<div class="card" style="padding:10px"><label class="row" style="margin:0 0 6px;gap:8px"><input type="checkbox" style="width:22px;height:22px" data-done="'+k+'"'+(g.done[k]?' checked':'')+'>'+ph+'</label><input data-f="'+k+'" value="'+esc(v)+'" placeholder="Target"></div>';
+ $('#r-plan').innerHTML='<h2>From goal to today</h2><div class="row" style="margin-bottom:14px">'+S.goals.map((x,i)=>'<button class="'+(i===openG?'p':'')+'" data-pick="'+i+'">'+esc(x.title||'Goal '+(i+1))+'</button>').join('')+'</div>'+
+ '<div class="card"><h3>'+esc(g.title)+'</h3><p class="muted">'+esc(g.s)+(g.t?' · by '+esc(parseD(g.t).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})):'')+'</p><div class="bar"><b style="width:'+goalPct(g)+'%"></b></div></div>'+
+ '<h3 style="margin-top:22px">1. Quarter milestones</h3><div class="q4">'+g.q.map((v,i)=>tick('q'+i,v,'Q'+(i+1))).join('')+'</div>'+
+ '<h3 style="margin-top:22px">2. Monthly targets</h3><p class="muted">Tick a month when it is done. Ticked months light your tower.</p><div class="m12">'+g.mo.map((v,i)=>tick('m'+i,v,MONTHS[i])).join('')+'</div>'+
+ '<h3 style="margin-top:22px">3. Weekly actions</h3><p class="muted">Two or three actions under two hours each. Your daily top 3 is drawn from these.</p><div class="card">'+g.wk.map((v,i)=>'<input data-w="'+i+'" value="'+esc(v)+'" placeholder="Action '+(i+1)+'" style="margin-bottom:8px">').join('')+'<button id="addW">Add action</button></div>';
+ const P=$('#r-plan');
+ P.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{openG=+b.dataset.pick;R.plan()});
+ P.querySelectorAll('[data-done]').forEach(c=>c.onchange=()=>{g.done[c.dataset.done]=c.checked;save();refresh(true)});
+ P.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{const k=i.dataset.f;if(k[0]==='q')g.q[+k.slice(1)]=i.value;else g.mo[+k.slice(1)]=i.value;save()});
+ P.querySelectorAll('[data-w]').forEach(i=>i.oninput=()=>{g.wk[+i.dataset.w]=i.value;save()});
+ $('#addW').onclick=()=>{g.wk.push('');save();R.plan()};
+};
+
+R.review=()=>{const wk=weekKey(today);const rv=S.reviews[wk]||{};const Q=[['wins','What went well this week?'],['miss','What did you miss?'],['why','Why did you miss it? Be honest, not harsh.'],['next','Next week\'s three most important actions'],['drop','One thing to drop or say no to']];
+ const past=Object.keys(S.reviews).sort().reverse().filter(k=>k!==wk).slice(0,6);
+ $('#r-review').innerHTML='<h2>Sunday review</h2><p class="muted">Week starting '+esc(parseD(wk).toLocaleDateString('en-GB',{day:'numeric',month:'long'}))+'. Fifteen minutes, every Sunday evening. This is the habit that keeps the other habits alive.</p>'+
+ '<div class="grid2"><div class="card">'+Q.map(([k,l])=>'<label for="rv'+k+'">'+l+'</label><textarea id="rv'+k+'" data-rv="'+k+'">'+esc(rv[k]||'')+'</textarea>').join('')+'<div class="row" style="margin-top:12px"><button class="p" id="saveRv">Save this week</button></div></div>'+
+ '<div class="card"><h3>Past reviews</h3>'+(past.length?past.map(k=>'<p><b>'+esc(k)+'</b><br><span class="muted">'+esc(S.reviews[k].wins||'')+'</span></p>').join(''):'<p class="muted">Your first review will show here.</p>')+
+ '<h3 style="margin-top:18px">This week in numbers</h3>'+(()=>{let c=0,t=0,dn=0;const d=parseD(wk);for(let i=0;i<7;i++){const x=S.days[dkey(d)];if(x?.checked)c++;x?.tasks?.forEach(y=>{t++;if(y.done)dn++});d.setDate(d.getDate()+1)}return '<div class="stats"><div><strong>'+c+'/7</strong><span>days checked in</span></div><div><strong>'+dn+'/'+t+'</strong><span>tasks done</span></div></div>'})()+'</div></div>';
+ $('#saveRv').onclick=()=>{const o={};document.querySelectorAll('[data-rv]').forEach(t=>o[t.dataset.rv]=t.value);S.reviews[wk]=o;save();toast('Week saved. Rest well.');R.review()};
+};
+
+function ics(){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//The Lynn Standard//Standard Year 2027//EN','CALSCALE:GREGORIAN'];let n=0;
+ const ev=(date,time,sum,desc,rrule)=>{const [h,m]=(time||'09:00').split(':');L.push('BEGIN:VEVENT','UID:tls2027-'+(n++)+'@thelynnstandard','DTSTAMP:20261213T000000Z','DTSTART:'+date.replace(/-/g,'')+'T'+h+m+'00','DURATION:PT15M','SUMMARY:'+sum,'DESCRIPTION:'+desc);if(rrule)L.push('RRULE:'+rrule);L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+sum,'TRIGGER:PT0M','END:VALARM','END:VEVENT')};
+ ev('2027-01-01',S.rem.check,'Daily check-in: top 3 + mood','Open your Standard Year planner. Tick your top 3. Thirty seconds.','FREQ=DAILY;UNTIL=20271231T235900');
+ ev('2027-01-03',S.rem.review,'Sunday review','Wins\\, misses\\, why\\, next week\'s 3 actions\\, one thing to drop.','FREQ=WEEKLY;BYDAY=SU;UNTIL=20271231T235900');
+ ev('2027-01-31',S.rem.review,'Monthly reset: light this month\'s floor','Tick your monthly targets and re-score your six life areas.','FREQ=MONTHLY;BYDAY=-1SU;UNTIL=20271231T235900');
+ ev('2027-01-08','08:00','Quitter\'s Day: open your why','Today most people quit. Read your why and tick one task.');
+ [['2027-03-31','Q1'],['2027-06-30','Q2'],['2027-09-30','Q3'],['2027-12-31','Q4']].forEach(([d,q])=>ev(d,'18:00',q+' review: keep\\, change or drop each goal','Claim your quarter reward.'));
+ S.goals.filter(g=>g.t).forEach(g=>ev(g.t,'09:00','Deadline: '+String(g.title).replace(/[,;\\]/g,' '),String(g.m).replace(/[,;\\]/g,' ')));
+ L.push('END:VCALENDAR');return L.join('\r\n')}
+R.reminders=()=>{const txt=ics();
+ $('#r-reminders').innerHTML='<h2>Reminders that reach your phone</h2><p>A web page cannot buzz your phone when it is closed. Your calendar can. This file adds every reminder below to Google Calendar or Apple Calendar in one import.</p>'+
+ '<div class="grid2"><div class="card"><h3>Your times</h3><label for="rc">Daily check-in</label><input type="time" id="rc" value="'+esc(S.rem.check)+'"><label for="rr">Sunday review</label><input type="time" id="rr" value="'+esc(S.rem.review)+'">'+
+ '<h3 style="margin-top:18px">What gets added</h3>'+['Daily check-in, every day of 2027','Sunday review, every Sunday','Monthly reset, last Sunday of each month','Quitter\'s Day, Friday 8 January','Quarter reviews: 31 Mar, 30 Jun, 30 Sep, 31 Dec',S.goals.filter(g=>g.t).length+' goal deadlines from your SMART goals'].map(x=>'<span class="chip">'+esc(x)+'</span>').join('')+'</div>'+
+ '<div class="card"><h3>Get the file</h3><div class="row"><button class="p" id="dl">Download 2027-reminders.ics</button><button id="cp">Copy file text</button></div><p class="muted" style="margin-top:10px">If the download does not start, copy the text, paste it into a new file named 2027-reminders.ics, then open it. In Google Calendar: Settings, Import and export, Import.</p><pre id="icsTxt">'+esc(txt)+'</pre></div></div>';
+ $('#rc').onchange=e=>{S.rem.check=e.target.value;save();R.reminders()};$('#rr').onchange=e=>{S.rem.review=e.target.value;save();R.reminders()};
+ $('#dl').onclick=async()=>{if(window.claude?.use){try{const dw=await claude.use('downloads');if(dw){await dw.save({filename:'2027-reminders.ics',data:txt});toast('Saved. Open the file to add the reminders.');return}}catch(e){toast('Download declined. Use Copy file text instead.');return}}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download='2027-reminders.ics';document.body.appendChild(a);a.click();a.remove()}catch(e){}toast('If nothing downloaded, use Copy file text.')};
+ $('#cp').onclick=()=>navigator.clipboard.writeText(txt).then(()=>toast('Copied. Paste into a file named 2027-reminders.ics.'),()=>toast('Copy blocked. Select the text in the box instead.'))};
+
+/* ---------- misc ---------- */
+function toast(msg,undo){const d=$('#dlg');d.innerHTML='<div class="row" style="justify-content:space-between"><span>'+esc(msg)+'</span><span class="row">'+(undo?'<button id="undo">Undo</button>':'')+'<button id="dx">Close</button></span></div>';d.style.display='block';
+ $('#dx').onclick=()=>d.style.display='none';if(undo)$('#undo').onclick=()=>{undo();d.style.display='none'};clearTimeout(toast.t);toast.t=setTimeout(()=>d.style.display='none',6000)}
+function refresh(keep){drawStats();drawTower();if(!keep)nav()}
+$('#tower').addEventListener('click',e=>{const f=e.target.closest('.floor');if(!f)return;const m=+f.dataset.m;if(m<0){toast('Lobby: your December 2026 warm-up. Check in 14 days this month to light it fully.');return}
+ toast(MONTHS[m]+' 2027: '+(S.goals.map(g=>(g.title||'Goal')+' → '+(g.mo[m]||'no target')+(g.done['m'+m]?' ✓':'')).join(' · ')||'no goals yet'))});
+$('#tower').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.click()});
+$('#resetBtn').onclick=()=>{const old=JSON.stringify(S);S=blank();save();qi=0;location.hash='#interview';refresh();FIRST=false;toast('Fresh start. Begin with the interview.',()=>{S=JSON.parse(old);save();refresh()})};
+$('#exportBtn').onclick=()=>navigator.clipboard.writeText(JSON.stringify(S)).then(()=>toast('Backup copied. Paste it into a note or email to yourself.'),()=>toast('Copy blocked by this browser.'));
+$('#importBtn').onclick=()=>{const d=$('#dlg');d.innerHTML='<label for="imp">Paste your backup</label><textarea id="imp"></textarea><div class="row" style="margin-top:10px"><button class="p" id="impGo">Restore</button><button id="dx">Cancel</button></div>';d.style.display='block';
+ $('#dx').onclick=()=>d.style.display='none';$('#impGo').onclick=()=>{try{const o=JSON.parse($('#imp').value);if(!o.goals)throw 0;S=o;save();refresh();d.style.display='none'}catch(e){toast('That backup could not be read.')}}};
+addEventListener('hashchange',nav);
+drawVerse();refresh();
+}
+</script>
+</body></html>
