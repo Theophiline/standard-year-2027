@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#15131c"><meta name="apple-mobile-web-app-title" content="Standard Year">
 <title>The Standard Year 2027 planner</title>
-<meta name="claude:search" content="An interactive 2027 year planner with a guided 24-question planning interview, a SMART goal builder that breaks each goal into quarter milestones, monthly targets, weekly actions and a daily top three, plus daily check-ins, streaks, a Sunday review and a calendar reminders file. Progress lights the floors of a 3D high-rise tower, one floor per month, and an elevator button panel moves between rooms. It looks like a dark city tower at dusk with coral windows and a verse of the day.">
+<meta name="claude:search" content="An interactive 2027 year planner with a guided 24-question planning interview, a SMART goal builder that breaks each goal into quarter milestones, monthly targets, weekly actions and a daily top three, plus starter goal templates for students, young professionals and small business owners, daily check-ins, streaks, a Sunday review with a one-tap update to an accountability partner, and a calendar reminders file. Progress lights the floors of a 3D high-rise tower, one floor per month, and an elevator button panel moves between rooms. It looks like a dark city tower at dusk with coral windows and a verse of the day.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -56,7 +56,8 @@ input,textarea,select{width:100%;font:16px Manrope,sans-serif;color:var(--ink);b
 textarea{min-height:84px;resize:vertical}
 button{font:700 15px Manrope,sans-serif;min-height:44px;padding:0 18px;border-radius:40px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.p{background:var(--acc);border-color:var(--acc);color:#1d0c08}
-button:hover{filter:brightness(1.12)}
+a.btn{display:inline-flex;align-items:center;font:700 15px Manrope,sans-serif;min-height:44px;padding:0 18px;border-radius:40px;background:#25d366;color:#0b2a17;text-decoration:none}
+button:hover,a.btn:hover{filter:brightness(1.12)}
 :focus-visible{outline:3px solid var(--glow);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .muted{color:var(--mute);font-size:14px}
@@ -148,6 +149,16 @@ follow:['Choose one goal only for the next 7 days. The others wait.','Put tomorr
 motivation:['Reread your why for each goal out loud.','Do the task for 5 minutes. You may stop after 5.','Look at how many floors are already lit. Do not lose the building.'],
 discipline:['Same time, same place: pick one anchor time for the daily top 3.','Remove one temptation from your phone home screen today.','Tick the smallest task first to start the chain.']};
 const MVD='10-minute version: ';
+const TPL={
+'Student':[
+{title:'Finish the year with a 3.5 GPA',s:'Study 2 hours a day on weekdays and review every lecture within 48 hours',m:'GPA of 3.5 or higher on my results',a:'2 hours fits after lectures; weekends stay light',r:'Better grades open better jobs and scholarships',t:'2027-12-15',q:['All Q1 assignments submitted on time','Mid-semester average of 70%','First-semester GPA 3.5','Second-semester GPA 3.5'],mo:Array(12).fill('Every assignment in on time'),wk:['Review this week\'s lecture notes','Do one past question set','Meet study group once']},
+{title:'Finish my final project or thesis',s:'Write 300 words a day on my project, five days a week',m:'Full draft submitted to my supervisor',a:'300 words is about 45 minutes a day',r:'It decides my degree',t:'2027-06-30',q:['Topic and outline approved','Literature review done','Data collected and analysed','Final draft submitted'],mo:['Topic approved','Outline done','Lit review half','Lit review done','Method done','Data collected','Analysis','Findings','Discussion','Full draft','Edits','Submit'],wk:['Write 300 words a day','Send my supervisor one update','Read two sources']}],
+'Young professional':[
+{title:'Save GHS 12,000',s:'Move GHS 1,000 on payday into a locked savings account',m:'GHS 12,000 saved',a:'Cut ride-hailing and takeaway to free GHS 1,000',r:'An emergency fund so one bad month does not undo the year',t:'2027-12-31',q:['GHS 3,000','GHS 6,000','GHS 9,000','GHS 12,000'],mo:Array(12).fill('GHS 1,000 moved'),wk:['Log every cedi spent on Sunday','Cook lunch three days','Move savings on payday']},
+{title:'Get promoted or land a better-paying role',s:'Learn one in-demand skill and apply to 4 roles a month',m:'A new title or a 20% pay rise',a:'5 hours a week on the skill and applications',r:'My income has to grow faster than my costs',t:'2027-11-30',q:['Skill course started, CV updated','Certificate done, 12 applications','3 interviews','Offer or promotion'],mo:Array(12).fill('4 applications or 1 skill module'),wk:['One hour of skill practice','Send one application','Message one person in my field']}],
+'SME owner':[
+{title:'Grow monthly revenue by 30%',s:'Add one sales channel and follow up every lead within 24 hours',m:'Monthly revenue up 30% on December 2026',a:'One new channel at a time, tracked weekly',r:'The business has to pay me, not just survive',t:'2027-12-31',q:['Revenue up 5%','Up 12%','Up 20%','Up 30%'],mo:Array(12).fill('Revenue counted and compared'),wk:['Count this week\'s sales on Friday','Follow up every open lead','Post 3 times on my sales channel']},
+{title:'Put my business on systems',s:'Write one standard procedure a month for a task I repeat',m:'12 written procedures my team follows',a:'One procedure a month is about 3 hours',r:'I want the business to run when I am not there',t:'2027-12-31',q:['3 procedures','6 procedures','9 procedures','12 procedures'],mo:Array(12).fill('1 procedure written and tested'),wk:['Note which task I repeat most','Write or test one procedure step','Train one person on a procedure']}]};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
 const pad=n=>String(n).padStart(2,'0');
@@ -205,8 +216,8 @@ function nav(){const cur=(location.hash||(FIRST?'#welcome':'#today')).slice(1);$
  document.querySelectorAll('.room').forEach(s=>s.classList.toggle('on',s.id==='r-'+cur));(R[cur]||R.today)()}
 
 const R={};
-R.welcome=()=>{$('#r-welcome').innerHTML='<div class="grid2"><div><h2>Welcome to your Standard Year</h2><p>This planner turns what you want from 2027 into three small tasks a day, and catches you when you fall off. Set it up once in about 30 minutes.</p>'+
- '<ol style="padding-left:20px;line-height:1.9"><li><b>Interview</b>: 24 honest questions about 2026 and 2027</li><li><b>SMART goals</b>: up to five, each made specific and dated</li><li><b>Breakdown</b>: quarter milestones, monthly targets, weekly actions</li><li><b>Reminders</b>: add them to your phone calendar in one step</li><li><b>Today</b>: open it every morning, tick your top 3, check in</li></ol>'+
+R.welcome=()=>{$('#r-welcome').innerHTML='<div class="grid2"><div><h2>Welcome to your Standard Year</h2><p>Built for students, young professionals and SME owners who are done with paper planners. It turns what you want from 2027 into three small tasks a day, keeps you accountable, and catches you when you fall off. Set it up once in about 30 minutes.</p>'+
+ '<ol style="padding-left:20px;line-height:1.9"><li><b>Interview</b>: 24 honest questions about 2026 and 2027</li><li><b>SMART goals</b>: up to five, from scratch or from a student, professional or business template</li><li><b>Breakdown</b>: quarter milestones, monthly targets, weekly actions</li><li><b>Reminders</b>: add them to your phone calendar in one step</li><li><b>Today</b>: open it every morning, tick your top 3, check in</li></ol>'+
  '<div class="row" style="margin-top:14px"><button class="p" id="wGo">Start my interview</button><button id="wEx">See an example year first</button></div></div>'+
  '<div class="card"><h3>Keep it on your phone</h3><p><b>iPhone:</b> open this link in Safari, tap Share, then Add to Home Screen.</p><p><b>Android:</b> open it in Chrome, tap the three dots, then Add to Home screen.</p><p class="muted">Your answers are saved privately on this phone and browser only. Nobody else sees them, including us. Use Copy backup at the bottom now and then, and keep it in your notes or email.</p></div></div>';
  $('#wGo').onclick=()=>{FIRST=false;location.hash='#interview'};
@@ -253,10 +264,11 @@ R.goals=()=>{const cards=S.goals.map((g,gi)=>{const ok=smartOk(g);return '<div c
  '<div class="grid2">'+[['title','Goal in a few words'],['s','Specific: what exactly will you do?'],['m','Measurable: the number that proves it'],['a','Achievable: why it fits your hours and money'],['r','Relevant: why it matters to you'],['t','Time-bound: finish date']].map(([k,l])=>'<div><label for="'+k+gi+'">'+l+'</label><input id="'+k+gi+'" data-g="'+gi+'" data-k="'+k+'" '+(k==='t'?'type="date" min="2027-01-01" max="2027-12-31"':'')+' value="'+esc(g[k])+'"></div>').join('')+'</div>'+
  '<div class="row" style="margin-top:12px"><a href="#plan" data-open="'+gi+'" style="color:var(--glow)">Break it down</a><button data-del="'+gi+'">Remove</button></div></div>'}).join('');
  $('#r-goals').innerHTML='<h2>SMART goals</h2><p class="muted">Maximum five. A goal turns green letter by letter as you make it Specific, Measurable, Achievable, Relevant and Time-bound.</p>'+cards+
- (S.goals.length<5?'<button class="p" id="addGoal">Add a goal</button>':'<p class="muted">Five goals is the limit. More than five is how years get lost.</p>');
+ (S.goals.length<5?'<div class="card" style="margin-bottom:16px"><h3>Start from a template</h3><p class="muted">Pick one that fits, then edit every field so it is truly yours.</p>'+Object.entries(TPL).map(([k,a])=>'<div style="margin-top:10px"><b>'+k+'</b><div class="row" style="margin-top:6px">'+a.map((g,i)=>'<button data-tpl="'+k+'|'+i+'">'+esc(g.title)+'</button>').join('')+'</div></div>').join('')+'</div><button class="p" id="addGoal">Add a blank goal</button>':'<p class="muted">Five goals is the limit. More than five is how years get lost.</p>');
  $('#r-goals').querySelectorAll('input[data-g]').forEach(i=>i.oninput=()=>{S.goals[i.dataset.g][i.dataset.k]=i.value;S.sample=false;save();const c=i.closest('.card');const ok=smartOk(S.goals[i.dataset.g]);c.querySelectorAll('.smart span').forEach(s=>s.classList.toggle('ok',ok[s.textContent]))});
  $('#r-goals').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const g=S.goals.splice(+b.dataset.del,1)[0];save();R.goals();toast('Removed '+(g.title||'goal')+'.',()=>{S.goals.splice(+b.dataset.del,0,g);save();R.goals()})});
  $('#r-goals').querySelectorAll('[data-open]').forEach(a=>a.onclick=()=>{openG=+a.dataset.open});
+ $('#r-goals').querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.tpl.split('|');const g=JSON.parse(JSON.stringify(TPL[k][+i]));g.id='g'+Date.now();g.done={};S.goals.push(g);S.sample=false;save();R.goals();refresh(true);toast('Added. Now edit it to fit your life.')});
  const ag=$('#addGoal');if(ag)ag.onclick=()=>{S.goals.push({id:'g'+Date.now(),title:'',s:'',m:'',a:'',r:'',t:'',q:['','','',''],mo:Array(12).fill(''),wk:['','',''],done:{}});save();R.goals()};
 };
 
@@ -280,9 +292,13 @@ R.plan=()=>{if(!S.goals.length){$('#r-plan').innerHTML='<h2>Breakdown</h2><p>Set
 R.review=()=>{const wk=weekKey(today);const rv=S.reviews[wk]||{};const Q=[['wins','What went well this week?'],['miss','What did you miss?'],['why','Why did you miss it? Be honest, not harsh.'],['next','Next week\'s three most important actions'],['drop','One thing to drop or say no to']];
  const past=Object.keys(S.reviews).sort().reverse().filter(k=>k!==wk).slice(0,6);
  $('#r-review').innerHTML='<h2>Sunday review</h2><p class="muted">Week starting '+esc(parseD(wk).toLocaleDateString('en-GB',{day:'numeric',month:'long'}))+'. Fifteen minutes, every Sunday evening. This is the habit that keeps the other habits alive.</p>'+
- '<div class="grid2"><div class="card">'+Q.map(([k,l])=>'<label for="rv'+k+'">'+l+'</label><textarea id="rv'+k+'" data-rv="'+k+'">'+esc(rv[k]||'')+'</textarea>').join('')+'<div class="row" style="margin-top:12px"><button class="p" id="saveRv">Save this week</button></div></div>'+
+ '<div class="grid2"><div class="card">'+Q.map(([k,l])=>'<label for="rv'+k+'">'+l+'</label><textarea id="rv'+k+'" data-rv="'+k+'">'+esc(rv[k]||'')+'</textarea>').join('')+'<div class="row" style="margin-top:12px"><button class="p" id="saveRv">Save this week</button></div><h3 style="margin-top:20px">Tell your accountability partner</h3><p class="muted">Send your week in one tap. Being seen is what keeps people going.</p><div class="row"><a class="btn" id="waRv" href="#" target="_blank" rel="noopener">Send on WhatsApp</a><button id="cpRv">Copy update</button></div></div>'+
  '<div class="card"><h3>Past reviews</h3>'+(past.length?past.map(k=>'<p><b>'+esc(k)+'</b><br><span class="muted">'+esc(S.reviews[k].wins||'')+'</span></p>').join(''):'<p class="muted">Your first review will show here.</p>')+
  '<h3 style="margin-top:18px">This week in numbers</h3>'+(()=>{let c=0,t=0,dn=0;const d=parseD(wk);for(let i=0;i<7;i++){const x=S.days[dkey(d)];if(x?.checked)c++;x?.tasks?.forEach(y=>{t++;if(y.done)dn++});d.setDate(d.getDate()+1)}return '<div class="stats"><div><strong>'+c+'/7</strong><span>days checked in</span></div><div><strong>'+dn+'/'+t+'</strong><span>tasks done</span></div></div>'})()+'</div></div>';
+ const upd=()=>{let c=0,t=0,dn=0;const d=parseD(wk);for(let i=0;i<7;i++){const x=S.days[dkey(d)];if(x?.checked)c++;x?.tasks?.forEach(y=>{t++;if(y.done)dn++});d.setDate(d.getDate()+1)}const v=k=>(document.querySelector('[data-rv="'+k+'"]')?.value||'').trim();
+  return 'My Standard Year week (from '+parseD(wk).toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'): checked in '+c+'/7 days, '+dn+'/'+t+' tasks done, '+streak()+'-day streak.'+(v('wins')?'\nWin: '+v('wins'):'')+(v('next')?'\nNext week: '+v('next'):'')+'\nAsk me about it next Sunday.'};
+ $('#waRv').onclick=e=>{e.currentTarget.href='https://wa.me/?text='+encodeURIComponent(upd())};
+ $('#cpRv').onclick=()=>navigator.clipboard.writeText(upd()).then(()=>toast('Copied. Paste it to your partner.'),()=>toast('Copy blocked by this browser.'));
  $('#saveRv').onclick=()=>{const o={};document.querySelectorAll('[data-rv]').forEach(t=>o[t.dataset.rv]=t.value);S.reviews[wk]=o;save();toast('Week saved. Rest well.');R.review()};
 };
 
